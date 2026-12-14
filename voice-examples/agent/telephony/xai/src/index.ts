@@ -233,7 +233,10 @@ app.ws("/media-stream/:callId", async (ws, req) => {
     return;
   }
 
-  if (!consumeCallToken(startMsg.start.customParameters?.token)) {
+  // The start message is unvalidated client input until the token check passes: a
+  // bare {"event":"start"} has no `start` object and must be rejected here rather
+  // than throw (an unhandled rejection would take down the whole server).
+  if (!consumeCallToken(startMsg.start?.customParameters?.token)) {
     logEvent(callId, 'twilio.start.rejected', 'missing or invalid call token');
     ws.close(1008, "Unauthorized media stream");
     return;
